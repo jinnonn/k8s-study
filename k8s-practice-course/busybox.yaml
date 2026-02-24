@@ -1,21 +1,20 @@
-apiVersion: apps/v1 
+apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: busybox
+  name: busybox-test
   namespace: default
   labels:
-    app: busybox
+    app: busybox-test
 spec:
-  replicas: 2  
+  replicas: 1
   selector:
     matchLabels:
-      app: busybox
+      app: busybox-test
   template:
     metadata:
       labels:
-        app: busybox
+        app: busybox-test
     spec:
       containers:
-      - image: busybox
-        command: ["tail", "-f", "/dev/null"]
-        name: busybox
+      - image: busybox-not-exists
+        name: busybox-test
