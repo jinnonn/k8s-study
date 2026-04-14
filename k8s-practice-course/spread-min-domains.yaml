@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread-min-domains
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: spread-min-domains
+  template:
+    metadata:
+      labels:
+        app: spread-min-domains
+    spec:
+      containers:
+      - name: app
+        image: nginx
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: DoNotSchedule
+        minDomains: 2  # Минимум 2 зоны должны быть использованы
+        labelSelector:
+          matchLabels:
+            app: spread-min-domains

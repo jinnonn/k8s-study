@@ -1,0 +1,132 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: custom-web-content
+  namespace: default
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Custom Page - gundyai.radost.ru</title>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+            }
+            .container {
+                text-align: center;
+                background: rgba(255, 255, 255, 0.1);
+                padding: 3rem;
+                border-radius: 20px;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            }
+            h1 {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+            }
+            p {
+                font-size: 1.2rem;
+                margin-bottom: 2rem;
+            }
+            .info {
+                background: rgba(255, 255, 255, 0.2);
+                padding: 1rem;
+                border-radius: 10px;
+                margin-top: 2rem;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🚀 Здарова пидар</h1>
+            <p>Ну Игорь ты внатуре пидар</p>
+            <div class="info">
+                <p><strong>Сайт:</strong> gundyai.radost.ru</p>
+                <p><strong>Знiщено:</strong> TLS/SSL Certificate</p>
+                <p><strong>Заряжено нахуй:</strong> Kubernetes ☸️</p>
+            </div>
+        </div>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-web
+  namespace: default
+  labels:
+    app: simple-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simple-web
+  template:
+    metadata:
+      labels:
+        app: simple-web
+    spec:
+      containers:
+      - image: nginx:alpine
+        name: simple-web
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: web-content
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+      volumes:
+      - name: web-content
+        configMap:
+          name: custom-web-content
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: simple-web
+  labels:
+    app: simple-web
+  namespace: default
+spec:
+  ports:
+    - port: 80
+      targetPort: 80
+      name: http
+  selector:
+    app: simple-web
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: simple-web
+  annotations:
+    cert-manager.io/issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+    - hosts:
+        - gundyai.radost.ru
+      secretName: subdomain-radost-ru-tls
+  ingressClassName: "nginx"
+  rules:
+  - host: gundyai.radost.ru
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+            service:
+                name: simple-web
+                port:
+                    name: http

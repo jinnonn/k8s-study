@@ -6,7 +6,7 @@ metadata:
   labels:
     app: sample-site
 spec:
-  replicas: 3  
+  replicas: 6  
   selector:
     matchLabels:
       app: sample-site
@@ -27,14 +27,3 @@ spec:
             memory: 100Mi
         ports:
         - containerPort: 80
-        livenessProbe:
-          tcpSocket:
-            port: 80
-          initialDelaySeconds: 15
-          periodSeconds: 20
-        readinessProbe:
-          httpGet:
-            path: /index.html
-            port: 80
-          initialDelaySeconds: 15
-          periodSeconds: 20

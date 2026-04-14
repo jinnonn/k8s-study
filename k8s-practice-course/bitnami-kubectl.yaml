@@ -1,0 +1,30 @@
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: bitnami-kubectl
+  namespace: default
+  labels:
+    app: bitnami-kubectl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bitnami-kubectl
+  template:
+    metadata:
+      labels:
+        app: bitnami-kubectl
+    spec:
+      serviceAccountName: devops-reader
+      containers:
+      - image: bitnami/kubectl:latest
+        name: bitnami-kubectl
+        resources:
+          limits:
+            cpu: 500m
+            memory: 500Mi
+          requests:
+            cpu: 500m
+            memory: 500Mi
+        command: ["/bin/sh"]
+        args: ["-c", "sleep 120"]

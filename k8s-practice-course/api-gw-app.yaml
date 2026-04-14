@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-demo
+  namespace: default
+  labels:
+    app: gateway-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway-demo
+  template:
+    metadata:
+      labels:
+        app: gateway-demo
+    spec:
+      containers:
+      - image: yeasy/simple-web
+        name: gateway-demo
+        resources:
+          limits:
+            cpu: 500m
+            memory: 500Mi
+          requests:
+            cpu: 500m
+            memory: 500Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-demo
+  namespace: default
+spec:
+  ports:
+    - port: 80
+      targetPort: 80
+      name: http
+  selector:
+    app: gateway-demo
+  type: ClusterIP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gateway-demo-route
+  namespace: default
+spec:
+  parentRefs:
+  - name: main-gateway
+    namespace: default
+    sectionName: https
+  hostnames:
+  - "site-1063864.radost.ru"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: gateway-demo
+      port: 80

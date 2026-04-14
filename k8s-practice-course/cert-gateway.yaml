@@ -1,0 +1,18 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt-gateway
+  namespace: default
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: warlockdestr@mail.ru
+    privateKeySecretRef:
+      name: letsencrypt-gateway
+    solvers:
+    - http01:
+        gatewayHTTPRoute:
+          parentRefs:
+          - name: main-gateway
+            namespace: default
+            kind: Gateway

@@ -1,0 +1,91 @@
+# Service account for the CronJob (in-cluster API auth; no kubeconfig Secret needed).
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: volume-snapshot-cron
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: volume-snapshot-creator
+  namespace: default
+rules:
+  - apiGroups: ["snapshot.storage.k8s.io"]
+    resources: ["volumesnapshots"]
+    verbs: ["create", "get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: volume-snapshot-cron
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: volume-snapshot-creator
+subjects:
+  - kind: ServiceAccount
+    name: volume-snapshot-cron
+    namespace: default
+---
+# Snapshot shape lives here; CronJob only injects a unique name at runtime (__SNAPSHOT_NAME__).
+# See: https://kubernetes.io/docs/concepts/configuration/configmap/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volume-snapshot-template
+  namespace: default
+data:
+  snapshot.yaml: |
+    apiVersion: snapshot.storage.k8s.io/v1
+    kind: VolumeSnapshot
+    metadata:
+      name: __SNAPSHOT_NAME__
+      namespace: default
+    spec:
+      volumeSnapshotClassName: csi-cinder-snapclass-in-use-v1
+      source:
+        persistentVolumeClaimName: snapshot-demo-pvc
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sample-cronjob
+  namespace: default
+spec:
+  # Every day at 15:00 UTC (3 PM UTC). For local 3 PM use spec.timeZone on supported clusters.
+  # https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/
+  schedule: "0 15 * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: volume-snapshot-cron
+          restartPolicy: OnFailure
+          volumes:
+            - name: snapshot-template
+              configMap:
+                name: volume-snapshot-template
+          containers:
+            - name: kubectl
+              image: bitnami/kubectl:latest
+              volumeMounts:
+                - name: snapshot-template
+                  mountPath: /templates
+                  readOnly: true
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  SNAP_NAME="snapshot-cron-$(date +%Y%m%d-%H%M%S)"
+                  sed "s/__SNAPSHOT_NAME__/${SNAP_NAME}/" /templates/snapshot.yaml | kubectl apply -f -
+                  kubectl get "volumesnapshot/${SNAP_NAME}" -n default -o wide

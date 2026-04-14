@@ -1,0 +1,9 @@
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: snapshot-demo-snapshot
+  namespace: default
+spec:
+  volumeSnapshotClassName: csi-cinder-snapclass-in-use-v1  # Для OVH, или имя вашего VolumeSnapshotClass
+  source:
+    persistentVolumeClaimName: snapshot-demo-pvc

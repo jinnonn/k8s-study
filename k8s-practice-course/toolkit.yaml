@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toolkit
+  namespace: default
+  labels:
+    app: toolkit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toolkit
+  template:
+    metadata:
+      labels:
+        app: toolkit
+    spec:
+      containers:
+      - image: leodotcloud/swiss-army-knife
+        name: toolkit

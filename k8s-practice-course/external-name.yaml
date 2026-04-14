@@ -1,0 +1,7 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: external-service-yandex
+spec:
+  type: ExternalName
+  externalName: ya.ru

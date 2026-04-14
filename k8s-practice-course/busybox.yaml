@@ -16,5 +16,17 @@ spec:
         app: busybox-test
     spec:
       containers:
-      - image: busybox-not-exists
+      - image: busybox
         name: busybox-test
+        command: ["sh", "-c", "sleep 120"]
+        volumeMounts:
+        - name: all-in-one
+          mountPath: "/projected-volume"
+      volumes:
+      - name: all-in-one
+        projected:
+          sources:
+          - configMap:
+              name: sample-config
+          - secret:
+              name: sample-secret
