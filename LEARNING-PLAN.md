@@ -129,7 +129,7 @@ A step-by-step plan to master Kubernetes. Edit this file as we progress or adjus
 | # | Topic                               | Status   | Notes |
 |---|-------------------------------------|----------|--------|
 | 1 | Containers & runtime                | done | 01-Containers_and_runtime.md |
-| 2 | Architecture & control plane        | in progress | 02-Architecture_and_control_plane.md |
+| 2 | Architecture & control plane        | done | 02-Architecture_and_control_plane.md — final interview 8.2/10 |
 | 3 | Pods, labels, namespaces            | pending  |       |
 | 4 | Workloads                           | pending  |       |
 | 5 | Services & networking               | pending  |       |
